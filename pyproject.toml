@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.1",
+    "fde-kit",
     "httpx>=0.29.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
@@ -29,3 +30,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv.sources]
+fde-kit = { url = "https://github.com/PaulAduGyamfi/fde-kit/archive/refs/tags/v0.1.0.tar.gz" }
