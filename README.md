@@ -2,80 +2,97 @@
 
 [![ci](https://github.com/PaulAduGyamfi/fde-template/actions/workflows/ci.yml/badge.svg)](https://github.com/PaulAduGyamfi/fde-template/actions/workflows/ci.yml)
 
-A reusable Python service template for spinning up **Forward Deployed Engineering (FDE)** and **Applied AI** engagements from Day 1.
+A starting point for LLM and agent projects: a working FastAPI service with
+streaming, an example agent, API key auth, tests and a Grafana dashboard.
 
-When working directly with a customer, the first week shouldn't go toward wiring up linters, containers, CI, or LLM boilerplate. This template gives every new project a consistent, production-minded baseline—combining a typed FastAPI service, a shared LLM client ([`fde-kit`](https://github.com/PaulAduGyamfi/fde-kit)), structured discovery/architecture docs, and an evaluation scaffold out of the box.
+## What you get
 
----
+**From [llmkit](https://github.com/PaulAduGyamfi/llmkit)**, the installed library that
+talks to the model provider:
 
-## What's Included
+- **One client** for OpenAI-compatible APIs and Anthropic
+- **Streaming**, piece by piece as the model writes
+- **Agents** that call your tools
+- **Retries and timeouts** when a provider is slow or failing
+- **Cost, tokens and speed** logged for every call
 
-| Layer | What it provides |
-|---|---|
-| **API Baseline** | FastAPI + Pydantic v2 + Uvicorn with a `/health` endpoint and `TestClient` smoke test |
-| **Shared LLM Client** | Pre-wired [`fde-kit`](https://github.com/PaulAduGyamfi/fde-kit) (pinned by Git tag) for Anthropic & OpenAI calls with retries, cost tracking, and JSONL telemetry |
-| **FDE Engagement Docs** | Ready-to-fill templates for customer discovery, specs, system architecture, eval plans, and ADRs |
-| **Prompts & Evals Scaffold** | Dedicated `prompts/` and `evals/datasets/` directories so prompts and test sets stay versioned outside application code |
-| **Quality & CI** | `uv` locked dependencies, `ruff` linting/formatting, pre-commit hooks, `pytest`, and GitHub Actions CI |
-| **Cloud Deployment** | Non-root `Dockerfile` and one-command Google Cloud Run deploy (`make deploy`) |
+**From this repo**, the service around it, which is yours to change:
 
----
+- **API key auth** on every `/v1` endpoint
+- **Clear errors** in one format, even in the middle of a stream
+- **Request IDs** on every response and log line
+- **JSON logs** for every request and error
+- **Telemetry** sent to a ready-made Grafana dashboard, if you turn it on
+- **Tests** that need no API key, using a fake provider
+- **CI, Docker and Cloud Run** deploys
 
-## Repository Layout
+## Start a project
 
-```text
-├── src/app/            # FastAPI entrypoint (core business logic stays isolated in src/app/core/)
-├── tests/              # Pytest suite (starts with /health smoke test)
-├── prompts/            # Versioned prompt files kept separate from application code
-├── evals/datasets/     # Golden evaluation datasets for measuring model accuracy
-├── data/sample/        # Sample or anonymized customer fixtures
-├── docs/
-│   ├── DISCOVERY.md    # Customer problem, baseline metrics, and constraints
-│   ├── SPEC.md         # Scope, contracts, and acceptance criteria
-│   ├── ARCHITECTURE.md # System boundaries and data flow
-│   ├── EVALS.md        # Evaluation methodology and release thresholds
-│   └── adr/            # Architecture Decision Records (starting with repo strategy)
-├── Dockerfile          # Non-root container image built with uv
-├── Makefile            # Common commands: setup, dev, test, lint, fmt, eval, deploy
-└── CLAUDE.md           # Guardrails for AI-assisted development
-```
-
----
-
-## Built-In Engineering Conventions
-
-Every project created from this template follows four simple rules (documented in [CLAUDE.md](CLAUDE.md)):
-
-1. **Deterministic core first:** Business logic lives in `src/app/core/` and never imports FastAPI or an LLM SDK directly.
-2. **One boundary for model calls:** All LLM calls go through `fde_kit.llm.complete` for consistent retries, logging, and USD cost tracking.
-3. **Typed contracts:** Pydantic models validate data crossing service and model boundaries.
-4. **Reproducible by default:** Locked `uv` environments, automated `ruff` + `pytest` checks in CI, and versioned prompts/datasets.
-
-See [ADR 0001: Repository Strategy](docs/adr/0001-repo-strategy.md) for why each project lives in its own repository backed by the shared `fde-kit` library.
-
----
-
-## Quickstart
+Needs [uv](https://docs.astral.sh/uv/) and the [GitHub CLI](https://cli.github.com/).
 
 ```bash
-# 1. Create a repo from this template and install dependencies
-cp .env.example .env
+gh repo create my-project --template PaulAduGyamfi/fde-template --private --clone
+cd my-project
 make setup
-
-# 2. Run checks and start the local server
-make lint
-make test
-make dev        # http://localhost:8000/health
+cp .env.example .env   # then fill in the three required values
+make dev               # http://127.0.0.1:8000
 ```
 
-### Common Commands
+Try it in the browser at <http://127.0.0.1:8000/docs>, or from the terminal with your
+`APP_API_KEY`:
 
-| Command | Action |
+```bash
+curl localhost:8000/v1/agent \
+  -H "Authorization: Bearer $APP_API_KEY" -H 'content-type: application/json' \
+  -d '{"model": "gpt-4o-mini", "messages": [{"role": "user", "content": "Where is order A100?"}]}'
+```
+
+## Endpoints
+
+| Endpoint | What it does |
 |---|---|
-| `make setup` | Install locked dependencies with `uv sync` |
-| `make dev` | Start FastAPI with hot reload |
-| `make test` | Run `pytest` |
-| `make lint` | Run `ruff` lint and format checks |
-| `make fmt` | Auto-format and fix lint issues with `ruff` |
-| `make eval` | Run the project's evaluation module (`python -m evals.run`) |
-| `make deploy` | Build and deploy the container to Google Cloud Run |
+| `POST /v1/completions` | Returns the whole reply as JSON |
+| `POST /v1/completions/stream` | Sends the reply piece by piece (server-sent events) |
+| `POST /v1/agent` | Example agent that can look up an order |
+| `GET /healthz` | Health check, no key needed |
+
+## Where things go
+
+| Path | What's there |
+|---|---|
+| `src/app/core/` | Your business logic. No FastAPI or LLM code here |
+| `src/app/agent.py` | The agent's tools. Replace the example with yours |
+| `src/app/main.py` | Endpoints |
+| `prompts/`, `evals/datasets/`, `data/sample/` | Empty folders for prompts, test sets and sample data |
+| `docs/` | Empty pages for discovery, spec, architecture and evals |
+
+## Dashboard
+
+Shows cost, tokens, speed and errors. Needs Docker, but no account.
+
+1. Run `make dashboard`. Only one project's can run at a time.
+2. In `.env`, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319` and restart `make dev`.
+3. Open <http://127.0.0.1:3001/d/app>.
+
+![Grafana dashboard with cost, calls, tokens, errors and latency](docs/dashboard.png)
+
+*Sample data.* Prompts and replies are never sent.
+
+For Grafana Cloud, copy the two `OTEL_` values from its **OpenTelemetry** page, writing
+`Basic%20` instead of `Basic` and a space. Then import `dashboards/app.json` once.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make test` | Run the tests |
+| `make lint` | Check style and types |
+| `make fmt` | Fix formatting |
+| `make deploy` | Deploy to Google Cloud Run |
+
+Cloud Run doesn't get your `.env`, so set the three required values on the service.
+It won't start without them.
+
+---
+
+Service code copied from [llmsvc](https://github.com/PaulAduGyamfi/llmsvc) v0.1.0.

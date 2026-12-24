@@ -1,7 +1,32 @@
 [project]
 name = "app"
 version = "0.1.0"
-description = "Add your description here"
+description = "Template for LLM and agent services: a FastAPI app with JSON completions, SSE streaming, an example tool-calling agent, API key auth, a stable error contract, request IDs and structured JSON logs. Connects to OpenAI-compatible APIs through llmkit, and optionally to Grafana through OpenTelemetry. Includes tests, CI, Docker, Cloud Run deploys, and folders for prompts, evals and project docs."
+keywords = [
+    "template",
+    "llm",
+    "agents",
+    "tool-calling",
+    "fastapi",
+    "llmkit",
+    "openai",
+    "async",
+    "completions",
+    "streaming",
+    "sse",
+    "authentication",
+    "pydantic",
+    "uvicorn",
+    "structured-logging",
+    "opentelemetry",
+    "grafana",
+    "observability",
+    "cost-tracking",
+    "evals",
+    "docker",
+    "cloud-run",
+    "uv",
+]
 readme = "README.md"
 authors = [
     { name = "PaulAduGyamfi", email = "pjadu7@gmail.com" }
@@ -9,16 +34,13 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.1",
-    "fde-kit",
-    "httpx>=0.29.0",
+    "llmkit",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-instrumentation-logging>=0.67b2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
-    "python-dotenv>=1.2.4",
     "uvicorn[standard]>=0.55.0",
 ]
-
-[project.scripts]
-app = "app:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
@@ -26,10 +48,31 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.0",
     "ruff>=0.17.6",
 ]
 
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
 [tool.uv.sources]
-fde-kit = { url = "https://github.com/PaulAduGyamfi/fde-kit/archive/refs/tags/v0.1.0.tar.gz" }
+llmkit = { git = "https://github.com/PaulAduGyamfi/llmkit", tag = "v0.6.1" }

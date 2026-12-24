@@ -1,4 +1,4 @@
-# 1. Repository Strategy: One Repo per Project + Shared `fde-kit` vs. Monorepo
+# 1. Repository Strategy: One Repo per Project + Shared `llmkit` vs. Monorepo
 
 Date: 2026-12-03
 
@@ -14,7 +14,7 @@ Monorepos shine when a single engineering team ships interdependent services in 
 
 ## Decision
 
-We will organize projects as **one repository per project** and extract reusable cross-project code into a separate versioned library named `fde-kit`, consumed via pinned Git tags rather than a monorepo.
+We will organize projects as **one repository per project** and extract reusable cross-project code into a separate versioned library named `llmkit`, consumed via pinned Git tags rather than a monorepo.
 
 ## Consequences
 
@@ -23,15 +23,15 @@ We will organize projects as **one repository per project** and extract reusable
 * **Focused skimming and direct linking:** Reviewers can jump straight to a single project without navigating unrelated directories or noisy commit histories.
 * **Self-contained project identity:** Each repository has its own dedicated `README.md`, CI status badge, issue/PR context, and live deployment URL.
 * **Profile curation:** GitHub's six-repository profile pin slots map cleanly to six distinct flagship projects.
-* **Realistic dependency boundaries:** Publishing and installing `fde-kit` from a Git tag enforces explicit API boundaries and intentional upgrades instead of accidental cross-project coupling.
+* **Realistic dependency boundaries:** Publishing and installing `llmkit` from a Git tag enforces explicit API boundaries and intentional upgrades instead of accidental cross-project coupling.
 
 ### Negative / Trade-offs
 
-* **Cross-cutting changes require version bumps:** Updating shared helpers in `fde-kit` requires tagging a release and updating project dependencies rather than editing everything in a single commit.
+* **Cross-cutting changes require version bumps:** Updating shared helpers in `llmkit` requires tagging a release and updating project dependencies rather than editing everything in a single commit.
 * **Higher per-repo baseline maintenance:** Standardizing linters, type checks, test runners, and CI workflows across multiple repositories takes more initial setup than configuring a single root workspace.
 
-## Workflow for `fde-kit`
+## Workflow for `llmkit`
 
-1. Keep `fde-kit` focused on genuinely shared, stable primitives (e.g., logging, config/validation helpers, HTTP/client utilities, or evaluation harnesses) rather than project-specific business logic.
+1. Keep `llmkit` focused on genuinely shared, stable primitives (e.g., logging, config/validation helpers, HTTP/client utilities, or evaluation harnesses) rather than project-specific business logic.
 2. Cut semantic version tags (e.g., `v0.1.0`, `v0.2.0`) when introducing backward-compatible features or fixes.
-3. Pin `fde-kit` by Git tag in each project's dependency manifest (such as `pyproject.toml` with [uv](https://docs.astral.sh/uv/)) and upgrade deliberately when a project needs new functionality.
+3. Pin `llmkit` by Git tag in each project's dependency manifest (such as `pyproject.toml` with [uv](https://docs.astral.sh/uv/)) and upgrade deliberately when a project needs new functionality.
