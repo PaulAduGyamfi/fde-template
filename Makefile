@@ -1,8 +1,14 @@
-.PHONY: setup dev test lint fmt eval deploy
+.PHONY: setup dev dashboard test lint fmt deploy
 setup:  ; uv sync
-dev:    ; uv run uvicorn app.main:app --reload
+dev:    ; uv run uvicorn app.main:app --reload --env-file .env
+# Grafana on http://127.0.0.1:3001. Its data is lost when it stops.
+dashboard:
+	docker run --rm --name app-dashboard -p 127.0.0.1:3001:3000 -p 127.0.0.1:4319:4318 \
+	  -v ./dashboards/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/app.yaml:ro \
+	  -v ./dashboards/app.json:/dashboards/app.json:ro \
+	  grafana/otel-lgtm:0.41.2
 test:   ; uv run pytest -q
-lint:   ; uv run ruff check . && uv run ruff format --check .
+lint:   ; uv run ruff check . && uv run ruff format --check . && uv run pyright
 fmt:    ; uv run ruff format . && uv run ruff check --fix .
-eval:   ; uv run python -m evals.run
+# Public URL: the app checks APP_API_KEY itself. See the README for its settings.
 deploy: ; gcloud run deploy $(notdir $(CURDIR)) --source . --region us-central1 --allow-unauthenticated

@@ -1,10 +1,10 @@
 # Project rules for coding agents
 ## Commands
-- make test · make lint · make fmt · make dev
+- make test · make lint · make fmt · make dev · make dashboard
 ## Conventions
 - Python 3.12, type hints everywhere, Pydantic models for all data crossing a boundary
 - Business logic lives in src/app/core and never imports an LLM SDK or FastAPI
-- All model calls go through fde_kit.llm.complete
+- All model calls go through llmkit
 - Every new function gets a test in tests/
 ## Rules
 - Do not add dependencies without asking me first

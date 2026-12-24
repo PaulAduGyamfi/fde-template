@@ -1,5 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+# uv needs git to fetch llmkit, which is pinned to a git tag
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home appuser
 WORKDIR /srv
 RUN chown appuser:appuser /srv
